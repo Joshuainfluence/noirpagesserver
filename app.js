@@ -13,6 +13,10 @@ const legalRoutes = require('./routes/legal');
 const rewardsRoutes = require('./routes/rewards');
 const settingsRoutes = require('./routes/settings');
 
+const adsRoutes = require('./routes/ads');
+const adminUsersRoutes = require('./routes/adminUsers');
+const adminReportsRoutes = require('./routes/adminReports');
+
 
 const connectDB = require('./config/db');
 
@@ -42,6 +46,10 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/rewards', rewardsRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'))); // local dev only
+
+app.use('/api/ads', adsRoutes);
+app.use('/api/admin/users', adminUsersRoutes);
+app.use('/api/admin/reports', adminReportsRoutes);
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 

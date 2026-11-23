@@ -34,4 +34,19 @@ async function creditCoins({ userId, amount, type, reference, note }) {
   });
 }
 
-module.exports = { withSession, creditCoins };
+// Admin adjustments. A negative delta only succeeds if the user has enough coins.
+async function adjustCoins({ userId, delta, note }) {
+  return withSession(async (session) => {
+    const filter = delta < 0 ? { _id: userId, coins: { $gte: -delta } } : { _id: userId };
+    const inc = delta > 0 ? { coins: delta, lifetimeCoins: delta } : { coins: delta };
+    const user = await User.findOneAndUpdate(filter, { $inc: inc }, { new: true, session });
+    if (!user) return null;
+    await CoinTransaction.create(
+      [{ user: userId, type: 'admin_adjustment', amount: delta, balanceAfter: user.coins, note }],
+      { session }
+    );
+    return user.coins;
+  });
+}
+
+module.exports = { withSession, creditCoins, adjustCoins };

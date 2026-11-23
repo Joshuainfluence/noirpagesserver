@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const User = require('../models/User');
 
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
@@ -17,11 +18,14 @@ function requireAuth(req, res, next) {
   }
 }
 
-function requireAdmin(req, res, next) {
-  if (!req.user || req.user.role !== 'admin') {
-    return res.status(403).json({ message: 'Admin access required' });
+async function requireAdmin(req, res, next) {
+  try {
+    const user = await User.findById(req.user?.id).select('role');
+    if (!user || user.role !== 'admin') return res.status(403).json({ message: 'Admin access required' });
+    next();
+  } catch (err) {
+    next(err);
   }
-  next();
 }
 
 module.exports = { requireAuth, requireAdmin };
