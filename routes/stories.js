@@ -2,7 +2,7 @@ const express = require('express');
 const Story = require('../models/Story');
 const Chapter = require('../models/Chapter');
 const User = require('../models/User');
-const { requireAuth, requireAdmin } = require('../middleware/auth');
+
 const ChapterUnlock = require('../models/ChapterUnlock');
 const { isPremiumChapter } = require('../services/premium');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/auth');
