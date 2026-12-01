@@ -22,7 +22,10 @@ const storySchema = new mongoose.Schema(
     views: { type: Number, default: 0 },
     bookmarkCount: { type: Number, default: 0 },
         rating: { type: Number, min: 0, max: 5, default: 4.5 },
-
+    source: { type: String, enum: ['admin', 'writer'], default: 'admin' },
+    writer: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    reviewStatus: { type: String, enum: ['draft', 'pending', 'approved', 'rejected'], default: 'approved' },
+    reviewNote: { type: String, default: '' },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // admin who uploaded it
   },
   { timestamps: true }

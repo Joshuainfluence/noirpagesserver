@@ -20,6 +20,7 @@ const privacy = `
 <ul>
   <li><strong>Account details:</strong> your email address and display name. If you sign in with Google we receive your Google email and name. Passwords are stored only in hashed form.</li>
    <li><strong>Reading activity:</strong> the stories and chapters you open, your bookmarks and reading progress, and when you tap a sponsored link (we record the tap and the chapter it appeared on).</li>
+     <li><strong>Writer details:</strong> if you apply as a writer, your pen name, short bio, the books and chapters you submit, and the date you accepted the terms. Reports you send and writers you hide are saved with your account.</li>
   <li><strong>Coins:</strong> your coin balance and a log of coins you earned and spent.</li>
   <li><strong>Device and advertising data:</strong> our advertising partner, Google AdMob, collects data such as your advertising ID, IP address and device information to show and measure ads. We may also show clearly labelled sponsored links from Adsterra. Tapping one opens the sponsor's website in a browser tab, where that website's own privacy practices apply.</li>
 </ul>
@@ -54,6 +55,12 @@ const terms = `
 <p>Coins are an in-app feature. They have no cash value, cannot be withdrawn, sold or transferred, and can only be used to unlock chapters in ${APP}. We may change how many coins a video earns and how many coins a chapter costs. Coins are removed if your account is deleted.</p>
 <h2>Ads and fair use</h2>
 <p>Videos are optional. Using bots, emulators, scripts or multiple accounts to generate ad views or coins is not allowed, and we may remove coins or close accounts that do.</p>
+<h2>Writers and submitted books</h2>
+<p>Writers are approved by us before they can submit books. By applying you confirm that you own or control the rights to everything you submit, that it is your own original work, and that you accept these terms and the content rules below. Every book and chapter is reviewed by us before it appears, and we may refuse, remove or unpublish anything at our discretion.</p>
+<h2>Content rules</h2>
+<p>You must not submit: sexually explicit content or erotica; any sexual content involving minors; sexual violence or non-consensual sexual content; content that promotes hatred, harassment or violence against people or groups; content that infringes someone else's copyright; spam, advertising or links; personal information about other people; or anything illegal. Dark themes and fictional conflict are allowed when they are not graphic and do not break the rules above.</p>
+<h2>Reports and removal</h2>
+<p>Readers can report a book and hide a writer inside the app. We review reports and may remove books or writer access. For copyright problems or anything urgent, email ${EMAIL}.</p>
 <h2>Termination</h2>
 <p>You can delete your account at any time. We may suspend accounts that break these terms.</p>
 <h2>Disclaimer</h2>

@@ -13,6 +13,13 @@ const userSchema = new mongoose.Schema(
     lifetimeCoins: { type: Number, default: 0 },
 
     bookmarks: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Story' }],
+        writerStatus: { type: String, enum: ['none', 'pending', 'approved', 'rejected'], default: 'none' },
+    penName: { type: String, trim: true },
+    writerBio: { type: String, trim: true },
+    writerNote: { type: String, default: '' },
+    writerTermsAcceptedAt: { type: Date },
+    writerTermsVersion: { type: String },
+    blockedWriters: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     readingHistory: [
       {
         story: { type: mongoose.Schema.Types.ObjectId, ref: 'Story' },

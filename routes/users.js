@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require('mongoose');
 const User = require("../models/User");
 const Story = require("../models/Story");
 const { requireAuth } = require("../middleware/auth");
@@ -56,6 +57,28 @@ router.delete('/me', requireAuth, async (req, res) => {
   }
   await deleteUserData(req.user.id);
   res.json({ message: 'Account deleted' });
+});
+
+
+
+// GET /api/users/me/blocked-writers
+router.get('/me/blocked-writers', requireAuth, async (req, res) => {
+  const user = await User.findById(req.user.id).select('blockedWriters')
+    .populate('blockedWriters', 'penName').lean();
+  res.json((user?.blockedWriters || []).map((w) => ({ _id: w._id, penName: w.penName || 'Writer' })));
+});
+
+// POST /api/users/me/blocked-writers/:writerId   (hide a writer's books)
+router.post('/me/blocked-writers/:writerId', requireAuth, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.writerId)) return res.status(400).json({ message: 'Bad id' });
+  await User.updateOne({ _id: req.user.id }, { $addToSet: { blockedWriters: req.params.writerId } });
+  res.json({ hidden: true });
+});
+
+// DELETE /api/users/me/blocked-writers/:writerId   (show them again)
+router.delete('/me/blocked-writers/:writerId', requireAuth, async (req, res) => {
+  await User.updateOne({ _id: req.user.id }, { $pull: { blockedWriters: req.params.writerId } });
+  res.json({ hidden: false });
 });
 
 module.exports = router;

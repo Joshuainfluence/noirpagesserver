@@ -36,7 +36,7 @@ router.get('/', async (req, res) => {
 
   const [users, total] = await Promise.all([
     User.find(filter)
-      .select('email displayName role authProvider coins lifetimeCoins createdAt')
+      .select('email displayName role authProvider coins writerStatus penName lifetimeCoins createdAt')
       .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
     User.countDocuments(filter),
   ]);

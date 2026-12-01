@@ -17,6 +17,9 @@ const adsRoutes = require('./routes/ads');
 const adminUsersRoutes = require('./routes/adminUsers');
 const adminReportsRoutes = require('./routes/adminReports');
 
+const writerRoutes = require('./routes/writer');
+const reportsRoutes = require('./routes/reports');
+const adminReviewRoutes = require('./routes/adminReview');
 
 const connectDB = require('./config/db');
 
@@ -24,6 +27,8 @@ const app = express();
 
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
+
+
 
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 50 });
 app.use('/api/auth', authLimiter);
@@ -50,6 +55,10 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads'))); // local d
 app.use('/api/ads', adsRoutes);
 app.use('/api/admin/users', adminUsersRoutes);
 app.use('/api/admin/reports', adminReportsRoutes);
+
+app.use('/api/writer', writerRoutes);
+app.use('/api/reports', reportsRoutes);
+app.use('/api/admin/review', adminReviewRoutes);
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 

@@ -9,6 +9,7 @@ const User = require('../models/User');
 const { requireAuth } = require('../middleware/auth');
 const { creditCoins, withSession } = require('../services/coins');
 const { isPremiumChapter } = require('../services/premium');
+const { HIDDEN } = require('../services/review');
 
 const router = express.Router();
 
@@ -153,7 +154,8 @@ router.get('/wallet', requireAuth, async (req, res) => {
 router.post('/unlock/:chapterId', requireAuth, async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.chapterId)) return res.status(400).json({ message: 'Bad chapter id' });
   const chapter = await Chapter.findById(req.params.chapterId).populate('story');
-  if (!chapter || !chapter.isPublished || !chapter.story || !chapter.story.isPublished) {
+    if (!chapter || !chapter.isPublished || !chapter.story || !chapter.story.isPublished
+      || HIDDEN.includes(chapter.reviewStatus) || HIDDEN.includes(chapter.story.reviewStatus)) {
     return res.status(404).json({ message: 'Chapter not found' });
   }
   const story = chapter.story;

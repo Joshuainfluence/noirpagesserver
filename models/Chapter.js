@@ -10,6 +10,8 @@ const chapterSchema = new mongoose.Schema(
     wordCount: { type: Number, default: 0 },
     isPublished: { type: Boolean, default: true },
     publishedAt: { type: Date, default: Date.now },
+        reviewStatus: { type: String, enum: ['draft', 'pending', 'approved', 'rejected'], default: 'approved' },
+    reviewNote: { type: String, default: '' },
   },
   { timestamps: true }
 );

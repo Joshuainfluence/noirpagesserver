@@ -5,13 +5,20 @@ const User = require('../models/User');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const ChapterUnlock = require('../models/ChapterUnlock');
 const { isPremiumChapter } = require('../services/premium');
+const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/auth');
+const { publicReview } = require('../services/review');
 
 const router = express.Router();
 
 // GET /api/stories  (public library, supports ?tag=&q=&status=)
-router.get('/', async (req, res) => {
-    const { tag, category, q, status } = req.query;
-  const filter = { isPublished: true };
+router.get('/', optionalAuth, async (req, res) => {
+  const { tag, category, q, status } = req.query;
+  const filter = { isPublished: true, reviewStatus: publicReview };
+  // hide writers this reader chose to hide
+  if (req.user) {
+    const me = await User.findById(req.user.id).select('blockedWriters').lean();
+    if (me?.blockedWriters?.length) filter.writer = { $nin: me.blockedWriters };
+  }
   if (tag) filter.tags = tag.toLowerCase();
   if (category) filter.categories = category.toLowerCase();
   if (status) filter.status = status;
@@ -31,10 +38,10 @@ router.get('/', async (req, res) => {
 
 // GET /api/stories/:slug  (story detail + chapter list, no chapter content)
 router.get('/:slug', async (req, res) => {
-  const story = await Story.findOne({ slug: req.params.slug, isPublished: true });
+  const story = await Story.findOne({ slug: req.params.slug, reviewStatus: publicReview, isPublished: true });
   if (!story) return res.status(404).json({ message: 'Story not found' });
 
-  const chapters = await Chapter.find({ story: story._id, isPublished: true })
+  const chapters = await Chapter.find({ story: story._id, isPublished: true, reviewStatus: publicReview})
     .sort({ order: 1 })
     .select('order title wordCount publishedAt');
 
@@ -49,13 +56,14 @@ router.get('/:slug', async (req, res) => {
 
 // GET /api/stories/:slug/chapters/:order  (actual reading content - requires auth)
 router.get('/:slug/chapters/:order', requireAuth, async (req, res) => {
-  const story = await Story.findOne({ slug: req.params.slug, isPublished: true });
+  const story = await Story.findOne({ slug: req.params.slug, reviewStatus: publicReview, isPublished: true });
   if (!story) return res.status(404).json({ message: 'Story not found' });
 
   const chapter = await Chapter.findOne({
     story: story._id,
     order: Number(req.params.order),
     isPublished: true,
+    reviewStatus: publicReview,
   });
   if (!chapter) return res.status(404).json({ message: 'Chapter not found' });
 
