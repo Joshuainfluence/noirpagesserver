@@ -4,6 +4,7 @@ const User = require("../models/User");
 const Story = require("../models/Story");
 const { requireAuth } = require("../middleware/auth");
 const { deleteUserData } = require('../services/deleteUser');
+const { publicReview } = require('../services/review');
 const router = express.Router();
 
 // GET /api/users/me
@@ -38,15 +39,26 @@ router.post("/me/bookmarks/:storyId", requireAuth, async (req, res) => {
 });
 
 // GET /api/users/me/history
-router.get("/me/history", requireAuth, async (req, res) => {
-  const user = await User.findById(req.user.id).populate(
-    "readingHistory.story",
-    "title slug coverImageUrl",
-  );
-  res.json(user.readingHistory);
+// GET /api/users/me/history
+router.get('/me/history', requireAuth, async (req, res) => {
+  const user = await User.findById(req.user.id).populate({
+    path: 'readingHistory.story',
+    select: 'title slug coverImageUrl chapterCount',
+    match: { isPublished: true, reviewStatus: publicReview },
+  });
+
+  // drop entries whose book was deleted, unpublished or hidden, keep one entry per book, newest first
+  const seen = new Set();
+  const history = (user?.readingHistory || [])
+    .filter((h) => {
+      if (!h.story || seen.has(String(h.story._id))) return false;
+      seen.add(String(h.story._id));
+      return true;
+    })
+    .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+  res.json(history);
 });
-
-
 
 // DELETE /api/users/me  (used by the in-app Delete account button)
 router.delete('/me', requireAuth, async (req, res) => {
